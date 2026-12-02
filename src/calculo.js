@@ -101,10 +101,10 @@ function avosComQuinzeDias(inicio, fim) {
     const primeiroDoMes = cursor;
     const proximoMes = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1));
     const comecoEfetivo = inicio > primeiroDoMes ? inicio : primeiroDoMes;
-    const diasCobertos = Math.min(fim, new Date(proximoMes - 1)) - comecoEfetivo + 1;
-    const diasDoMes = new Date(proximoMes - 1).getUTCDate();
+    const fimEfetivo = fim < proximoMes ? fim : new Date(proximoMes - 1);
+    // Datas UTC: diferença em ms é múltiplo exato de 86400000 → dias inteiros
+    const diasCobertos = Math.floor((fimEfetivo - comecoEfetivo) / 86400000) + 1;
     if (diasCobertos >= 15) avos += 1;
-    else if (diasCobertos > 0 && diasCobertos === diasDoMes) avos += 1; // mês inteiro
     cursor = proximoMes;
   }
   return avos;
@@ -167,9 +167,11 @@ export function calcularRescisao(entrada) {
     fimProjetado = new Date(demissao.getTime() + diasAviso * 24 * 3600 * 1000);
   }
 
-  // 2) 13º proporcional: avos jan–dez do ANO da demissão (com projeção)
+  // 2) 13º proporcional: avos jan–dez do ANO da demissão (com projeção),
+  //    contando apenas o período em que o contrato estava ativo
   const inicioAno = new Date(Date.UTC(demissao.getUTCFullYear(), 0, 1));
-  const avos13 = avosComQuinzeDias(inicioAno, fimProjetado);
+  const inicio13 = admissao > inicioAno ? admissao : inicioAno;
+  const avos13 = avosComQuinzeDias(inicio13, fimProjetado);
   const decimoC = Math.round((baseC * avos13) / 12);
   addVerba("13º salário proporcional", `${avos13}/12 de ${formatarBRL(baseC)}`, decimoC);
 
