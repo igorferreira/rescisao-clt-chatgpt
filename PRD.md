@@ -1,6 +1,6 @@
-# PRD — chatgpt-app-rescisao
+# PRD — Calculadora de Rescisão CLT (chatgpt-app-rescisao)
 
-> v0.1 · 02/12/2026 05:10 (BRT) · Status: DRAFT (aguarda aprovação do Igor)
+> v1.0 · 02/12/2026 05:07 (BRT) · Status: APROVADO (decisões D1-D5 fechadas, Igor delegou ao orquestrador)
 > Codinome provisório: `chatgpt-app-rescisao` — renomear a pasta + referências é 1 comando quando o Igor definir o nome oficial.
 > Origem: reel edward.builds (Instagram) + reframe do Igor: o ROI é CURRÍCULO + LinkedIn + sustentar vaga Arquiteto IA R$ 18-24k (ideia I-007 em IDEIAS-GANHAR-DINHEIRO.md).
 

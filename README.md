@@ -44,6 +44,12 @@ O app produz **estimativa de verbas brutas**. O documento oficial — e único v
 com força legal — é o **TRCT** emitido na demissão. Descontos de INSS/IRRF,
 consignados e verbas condicionais podem alterar o líquido.
 
+## Documentação completa
+
+- [Documento de Arquitetura](docs/ARQUITETURA.md) — componentes, fluxo, ADRs, segurança
+- [Especificação Técnica](docs/ESPECIFICACAO-TECNICA.md) — schemas, regras de cálculo formais, matriz de testes
+- [PRD](PRD.md) · [Specs SDD](specs/) · [STUDY](STUDY.md) · [Custo de IA](docs/CUSTO-IA.md)
+
 ## Licença
 
 MIT

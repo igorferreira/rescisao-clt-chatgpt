@@ -75,3 +75,8 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Feito:** `src/widget.js` (HTML inline vanilla, dark mode, total em destaque, verbas, bloco multa FGTS, 4 botões de variação via window.openai.callTool); `src/server.js` (registerResource ui://widget/rescisao-clt.html mimeType text/html+skybridge; _meta.ui.outputTemplate na tool; structuredContent = retorno do cálculo + args_base); smoke-mcp.mjs estendido (valida template, recurso HTML, structuredContent/args_base). 14/14 testes + smoke OK. Revisão Gepeto 3ª rodada: LIBERADO (campos conferidos 1:1, escapes OK).
 - **Verificação contra os CA:** CA7/CA8 ✅ automatizados no smoke; CA6 ⏳ (renderização real no ChatGPT — modo dev, ação do Igor).
 - **Estudo relacionado:** B1 (Apps SDK UI), B3.
+
+### Passo 006 — 02/12/2026 05:30 BRT (documentação completa)
+- **Pedido:** Igor pediu docs de arquitetura, especificação técnica e docs SDD completos.
+- **Feito:** docs/ARQUITETURA.md (componentes, fluxo de dados, contratos, 8 ADRs, segurança, limitações); docs/ESPECIFICACAO-TECNICA.md (schema entrada/saída campo a campo com exemplo real conferido por execução, fórmulas formais de cada verba, endpoints, contrato do widget, matriz de testes); PRD → v1.0 APROVADO; README com índice da documentação. Exemplo JSON da spec validado por execução real (avos_ferias 12, não 11 — corrigido antes de commitar).
+- **Estudo relacionado:** B5.
