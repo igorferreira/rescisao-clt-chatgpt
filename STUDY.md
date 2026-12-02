@@ -49,3 +49,16 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Decisões:** codinome provisório do projeto; 5 decisões abertas no PRD (D1-D5) aguardando o Igor.
 - **Próximo passo:** Igor aprova/ajusta PRD + spec 001 e responde D1-D5 → só então a DevSquad implementa.
 - **Estudo relacionado:** B1, B2, B4, B6.
+
+### Passo 002 — 02/12/2026 05:07 BRT
+- **Pedido/decisão:** Igor delegou as decisões técnicas ("decisão mais técnica possível") e mandou continuar.
+- **Feito:** D1-D5 fechadas no PRD (nome "Calculadora de Rescisão CLT", JS ESM puro + MCP SDK, Vercel, regras CLT genéricas com Lei 12.506, repo público pós-testes); spec 001 → v1.0 APROVADA.
+- **Estudo relacionado:** B1, B2, B5.
+
+### Passo 003 — 02/12/2026 05:30 BRT (implementação fase 001)
+- **Feito:** módulo puro `src/calculo.js` (centavos inteiros, projeção do aviso, avos ≥15 dias, multa FGTS); servidor MCP `src/server.js` (Streamable HTTP stateless + allowlist de Origin contra DNS-rebinding); handler Vercel; 12 testes `node:test` verdes (fixtures conferidos à mão); smoke ponta a ponta com o client MCP oficial OK.
+- **Revisão Gepeto (devsquad-chatgpt-apps):** veredito CORRIGIR → 3 achados aplicados: (1) FGTS sem float (`pct()` inteiro half-up); (2) body vazio não estoura 500; (3) vercel.json moderno com maxDuration 30. Reteste: 12/12 + SMOKE OK.
+- **Correção de convenção:** arredondamento do valor-dia passou a ser no TOTAL da verba (skill: "cada dia = base/30") — caso R$ 5.000/15 dias: R$ 2.500,00 e não R$ 2.499,90.
+- **Verificação contra os CA:** CA1 ✅ (fixtures 100%); CA4 ✅ (repo público github.com/igorferreira/rescisao-clt-chatgpt, README ≤2min); CA5 ✅ (`npm test` 12/12). CA2 ⏳ (caso manual do Igor); CA3 ⏳ (preview no ChatGPT — ação do Igor).
+- **Próximo passo:** Igor testa no ChatGPT (CA3) e fornece/confere um caso real (CA2) → fase 001 completa; depois spec 002 (UI) ou 003 (publicação).
+- **Estudo relacionado:** B1, B2, B3, B4, B5.
