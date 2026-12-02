@@ -87,3 +87,8 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Verificação:** 15/15 testes (Caso I novo: limites) + smoke OK + npm audit 0.
 - **Nota:** simulação de demissão futura continua permitida de propósito (caso de uso legítimo) — o guard é de horizonte (50 anos), não de data ≤ hoje.
 - **Estudo relacionado:** B5.
+
+### Passo 008 — 02/12/2026 05:47 BRT (plano de deploy Vercel — pedido do Igor)
+- **Pedido:** "Pede ao devsquad para montar esse plano pra subir na vercel e deixar pendente somente o q eu tenho q fazer mesmo."
+- **Feito:** Gepeto (devsquad-chatgpt-apps) montou docs/plano-deploy-vercel.md — seção (A) automatizável/pronto (tudo já no repo; aplicado: .vercel no .gitignore; regions gru1 anotado como opcional/Hobby-ignora) e seção (B) os 9 passos SÓ do Igor (login vercel → link → env ALLOWED_ORIGINS com o domínio final → deploy preview → curl /health → --prod → app no ChatGPT modo dev com /mcp → teste no chat → submissão ao diretório). Riscos: região gru1, cold start 1-3s, ALLOWED_ORIGINS com domínio exato, stateless sem sessões.
+- **Estudo relacionado:** B4, B5.
