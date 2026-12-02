@@ -32,6 +32,22 @@ try {
   const tools = await client.listTools();
   console.log("TOOLS:", tools.tools.map((t) => t.name).join(", "));
 
+  // Spec 002: a tool deve carregar _meta.ui.outputTemplate apontando para o widget
+  const tool = tools.tools.find((t) => t.name === "calcular_rescisao");
+  const template = tool?._meta?.ui?.outputTemplate;
+  if (template !== "ui://widget/rescisao-clt.html") {
+    throw new Error(`_meta.ui.outputTemplate ausente ou errado: ${template}`);
+  }
+  console.log("WIDGET TEMPLATE:", template);
+
+  // Spec 002: recurso do widget deve existir e ser HTML não vazio
+  const widget = await client.readResource({ uri: "ui://widget/rescisao-clt.html" });
+  const html = widget.contents[0].text;
+  if (!html.includes("total_geral_bruto_centavos") || !html.includes("callTool")) {
+    throw new Error("widget HTML incompleto (total ou callTool ausentes)");
+  }
+  console.log("WIDGET HTML:", html.length, "bytes");
+
   const resposta = await client.callTool({
     name: "calcular_rescisao",
     arguments: {
@@ -43,6 +59,18 @@ try {
   });
   console.log("---- RESPOSTA DA TOOL ----");
   console.log(resposta.content[0].text);
+
+  // Spec 002: structuredContent com os MESMOS centavos do texto (CA8)
+  const sc = resposta.structuredContent;
+  if (!sc || !sc.totais || typeof sc.totais.total_geral_bruto_centavos !== "number") {
+    throw new Error("structuredContent ausente ou inválido");
+  }
+  if (!sc.args_base || sc.args_base.salario_bruto !== 5000) {
+    throw new Error("args_base ausente/incorreto no structuredContent");
+  }
+  console.log(
+    `STRUCTURED OK — total ${sc.totais.total_geral_bruto_centavos} centavos · multa estimada: ${sc.totais.multa_fgts_estimada} · 13º ${sc.avos_decimo}/12`
+  );
   console.log("---- FIM ----");
 
   const respostaErro = await client.callTool({

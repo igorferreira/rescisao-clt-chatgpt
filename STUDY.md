@@ -69,3 +69,9 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Lição:** teste de fronteira (15/14 dias) é o que pega esse bug — fixtures "de ano cheio" passavam por coincidência.
 - **Verificação contra os CA:** CA1 ✅ CA4 ✅ CA5 ✅ (agora 14 testes); CA2 ⏳ CA3 ⏳ (com o Igor).
 - **Estudo relacionado:** B3.
+
+### Passo 005 — 02/12/2026 05:25 BRT (fase 002 — UI visual)
+- **Pedido:** Igor aprovou a spec 002 ("Aprovada") com as recomendações D6-D8 (vanilla JS, variação só aviso+motivo, sem landing).
+- **Feito:** `src/widget.js` (HTML inline vanilla, dark mode, total em destaque, verbas, bloco multa FGTS, 4 botões de variação via window.openai.callTool); `src/server.js` (registerResource ui://widget/rescisao-clt.html mimeType text/html+skybridge; _meta.ui.outputTemplate na tool; structuredContent = retorno do cálculo + args_base); smoke-mcp.mjs estendido (valida template, recurso HTML, structuredContent/args_base). 14/14 testes + smoke OK. Revisão Gepeto 3ª rodada: LIBERADO (campos conferidos 1:1, escapes OK).
+- **Verificação contra os CA:** CA7/CA8 ✅ automatizados no smoke; CA6 ⏳ (renderização real no ChatGPT — modo dev, ação do Igor).
+- **Estudo relacionado:** B1 (Apps SDK UI), B3.

@@ -7,6 +7,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { calcularRescisao, formatarBRL } from "./calculo.js";
+import WIDGET_HTML from "./widget.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -15,6 +16,18 @@ function criarServidor() {
     name: "calculadora-rescisao-clt",
     version: "0.1.0",
   });
+
+  // Widget visual (spec 002): recurso ui:// servido como HTML inline (Apps SDK)
+  server.registerResource(
+    "rescisao-clt-widget",
+    "ui://widget/rescisao-clt.html",
+    { mimeType: "text/html+skybridge" },
+    async () => ({
+      contents: [
+        { uri: "ui://widget/rescisao-clt.html", mimeType: "text/html+skybridge", text: WIDGET_HTML },
+      ],
+    })
+  );
 
   server.registerTool(
     "calcular_rescisao",
@@ -37,6 +50,7 @@ function criarServidor() {
         aviso: z.enum(["indenizado", "trabalhado"]).optional().describe("Tipo de aviso prévio (padrão: indenizado, no caso de demissão sem justa causa)"),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: { ui: { outputTemplate: "ui://widget/rescisao-clt.html" } },
     },
     async (entrada) => {
       let resultado;
@@ -67,7 +81,26 @@ function criarServidor() {
         ...resultado.avisos.map((a) => `ℹ️ ${a}`),
       ].filter((l) => l !== "").join("\n");
 
-      return { content: [{ type: "text", text: texto }] };
+      const structuredContent = {
+        ...resultado,
+        // args_base: dados originais para os botões de variação do widget
+        args_base: {
+          salario_bruto: entrada.salario_bruto,
+          data_admissao: entrada.data_admissao,
+          data_demissao: entrada.data_demissao,
+          motivo: entrada.motivo,
+          ...(entrada.fgts_saldo !== undefined ? { fgts_saldo: entrada.fgts_saldo } : {}),
+          ...(entrada.ferias_vencidas_nao_quitadas !== undefined
+            ? { ferias_vencidas_nao_quitadas: entrada.ferias_vencidas_nao_quitadas }
+            : {}),
+          ...(entrada.aviso !== undefined ? { aviso: entrada.aviso } : {}),
+        },
+      };
+
+      return {
+        content: [{ type: "text", text: texto }],
+        structuredContent,
+      };
     }
   );
 
