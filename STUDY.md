@@ -62,3 +62,10 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Verificação contra os CA:** CA1 ✅ (fixtures 100%); CA4 ✅ (repo público github.com/igorferreira/rescisao-clt-chatgpt, README ≤2min); CA5 ✅ (`npm test` 12/12). CA2 ⏳ (caso manual do Igor); CA3 ⏳ (preview no ChatGPT — ação do Igor).
 - **Próximo passo:** Igor testa no ChatGPT (CA3) e fornece/confere um caso real (CA2) → fase 001 completa; depois spec 002 (UI) ou 003 (publicação).
 - **Estudo relacionado:** B1, B2, B3, B4, B5.
+
+### Passo 004 — 02/12/2026 05:15 BRT (rodada 2 de revisão — pedido do Igor)
+- **Pedido:** "Devsquad corrige os erros antes de continuar."
+- **Feito:** (1) os 3 achados da 1ª rodada verificados no código (pct() inteiro, body ?? {}, vercel.json moderno, allowlist Origin); (2) 2ª rodada com o Gepeto achou BUG GRAVE: avosComQuinzeDias comparava milissegundos com >=15 — qualquer 1 dia coberto contava como avo; (3) o teste de regressão expôs um 2º bug (meu): 13º contava avos desde 1º/jan mesmo com contrato começado no meio do ano → ancorado em max(admissão, 1º/jan); (4) 2 testes de regressão novos (casos G e H); (5) 14/14 testes verdes + smoke MCP OK; commit b2a9a7a no repo público.
+- **Lição:** teste de fronteira (15/14 dias) é o que pega esse bug — fixtures "de ano cheio" passavam por coincidência.
+- **Verificação contra os CA:** CA1 ✅ CA4 ✅ CA5 ✅ (agora 14 testes); CA2 ⏳ CA3 ⏳ (com o Igor).
+- **Estudo relacionado:** B3.
