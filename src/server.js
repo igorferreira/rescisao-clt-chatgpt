@@ -1,0 +1,123 @@
+/**
+ * server.js — servidor MCP da "Calculadora de Rescisão CLT" para o ChatGPT (Apps SDK).
+ * Transporte: Streamable HTTP (rota /mcp), stateless, pronto para serverless.
+ */
+import express from "express";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { z } from "zod";
+import { calcularRescisao, formatarBRL } from "./calculo.js";
+
+const PORT = process.env.PORT || 3000;
+
+function criarServidor() {
+  const server = new McpServer({
+    name: "calculadora-rescisao-clt",
+    version: "0.1.0",
+  });
+
+  server.registerTool(
+    "calcular_rescisao",
+    {
+      title: "Calculadora de Rescisão CLT",
+      description:
+        "Calcula quanto o trabalhador vai receber na demissão (rescisão CLT). " +
+        "Use quando a pessoa perguntar: 'quanto vou receber se for demitido', " +
+        "'calcular rescisão', 'verbas rescisórias', 'multa do FGTS', 'aviso prévio', " +
+        "'13º proporcional', 'férias proporcionais', 'fui demitido sem justa causa' " +
+        "ou 'pedi demissão, quanto recebo'. Retorna cada verba com base de cálculo, " +
+        "totais em reais e avisos legais, em português do Brasil.",
+      inputSchema: {
+        salario_bruto: z.number().positive().describe("Salário mensal bruto em reais (ex.: 3500.00)"),
+        data_admissao: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data de admissão no formato AAAA-MM-DD"),
+        data_demissao: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data de demissão (último dia trabalhado) no formato AAAA-MM-DD"),
+        motivo: z.enum(["sem_justa_causa", "pedido_demissao"]).describe("Motivo do desligamento"),
+        fgts_saldo: z.number().nonnegative().optional().describe("Saldo atual do FGTS em reais, se conhecido (torna a multa de 40% exata em vez de estimada)"),
+        ferias_vencidas_nao_quitadas: z.boolean().optional().describe("True se existe período aquisitivo anterior inteiro não quitado (férias vencidas em aberto)"),
+        aviso: z.enum(["indenizado", "trabalhado"]).optional().describe("Tipo de aviso prévio (padrão: indenizado, no caso de demissão sem justa causa)"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (entrada) => {
+      let resultado;
+      try {
+        resultado = calcularRescisao(entrada);
+      } catch (erro) {
+        return {
+          content: [{ type: "text", text: `Não consegui calcular: ${erro.message}` }],
+          isError: true,
+        };
+      }
+
+      const linhas = resultado.verbas.map(
+        (v) =>
+          `- ${v.verba}${v.condicional ? " (condicional — confirme no TRCT)" : ""}: ${formatarBRL(v.centavos)} (${v.base})`
+      );
+      const t = resultado.totais;
+      const texto = [
+        "**Estimativa de rescisão CLT**",
+        "",
+        ...linhas,
+        "",
+        `**Total das verbas (TRCT): ${formatarBRL(t.verbas_trct_centavos)}**`,
+        "",
+        `Multa de 40% do FGTS${t.multa_fgts_estimada ? " (estimada)" : ""}: ${formatarBRL(t.multa_fgts_40_centavos)}`,
+        `**Total geral bruto: ${formatarBRL(t.total_geral_bruto_centavos)}**`,
+        "",
+        ...resultado.avisos.map((a) => `ℹ️ ${a}`),
+      ].filter((l) => l !== "").join("\n");
+
+      return { content: [{ type: "text", text: texto }] };
+    }
+  );
+
+  return server;
+}
+
+const app = express();
+app.use(express.json());
+
+// Proteção DNS-rebinding (recomendação oficial do Apps SDK):
+// requisições de navegador com Origin fora da allowlist são rejeitadas.
+// Clientes MCP oficiais (sem navegador) não enviam Origin e passam direto.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
+  "http://localhost:3000,https://chatgpt.com,https://ab.chatgpt.com")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+    return res.status(403).json({ jsonrpc: "2.0", error: { code: -32001, message: "Origin não permitida" }, id: null });
+  }
+  next();
+});
+
+// Stateless: nova transport por requisição (padrão oficial para serverless)
+app.post("/mcp", async (req, res) => {
+  try {
+    const corpo = req.body ?? {};
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    res.on("close", () => transport.close());
+    await criarServidor().connect(transport);
+    await transport.handleRequest(req, res, corpo);
+  } catch (erro) {
+    console.error("Erro MCP:", erro);
+    if (!res.headersSent) {
+      res.status(500).json({ jsonrpc: "2.0", error: { code: -32603, message: "Erro interno" }, id: null });
+    }
+  }
+});
+
+// GET/DELETE não suportados no modo stateless sem sessão
+app.get("/mcp", (_req, res) => res.status(405).json({ error: "Method Not Allowed" }));
+app.delete("/mcp", (_req, res) => res.status(405).json({ error: "Method Not Allowed" }));
+
+app.get("/health", (_req, res) => res.json({ ok: true, app: "calculadora-rescisao-clt" }));
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Calculadora de Rescisão CLT — MCP em http://localhost:${PORT}/mcp`));
+}
+
+export default app;
