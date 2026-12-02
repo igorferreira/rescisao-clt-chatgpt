@@ -142,6 +142,11 @@ export function calcularRescisao(entrada) {
   const admissao = parseData(data_admissao);
   const demissao = parseData(data_demissao);
   if (demissao < admissao) throw new Error("Data de demissão anterior à admissão");
+  // Limites defensivos (auditoria devsecops 02/12/2026): teto de valor e de horizonte
+  if (baseC > 1e11) throw new Error("Salário bruto acima do limite suportado (R$ 1 bilhão)");
+  if (demissao.getTime() - admissao.getTime() > 50 * 365.25 * 86400000) {
+    throw new Error("Período contrato-demissão acima do limite suportado (50 anos)");
+  }
 
   const centavosPorDia = baseC / DIAS_NO_MES; // fração exata; arredonda no total da verba
   const verbas = [];

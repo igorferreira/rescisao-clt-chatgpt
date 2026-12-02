@@ -193,6 +193,18 @@ test("Caso H — limite de 15 dias civis no mês", () => {
   assert.equal(quatorze.avos_decimo, 0); // 18→31 = 14 dias
 });
 
+// ===== Caso I (segurança — auditoria devsecops): limites de valor e horizonte =====
+test("Caso I — valores e horizontes absurdos são rejeitados com erro amigável", () => {
+  assert.throws(
+    () => calcularRescisao({ salario_bruto: 2e9, data_admissao: "2025-01-01", data_demissao: "2025-06-01", motivo: "sem_justa_causa" }),
+    /limite suportado/
+  );
+  assert.throws(
+    () => calcularRescisao({ salario_bruto: 5000, data_admissao: "2021-01-01", data_demissao: "9999-12-31", motivo: "sem_justa_causa" }),
+    /50 anos/
+  );
+});
+
 // ===== Validações =====
 test("validações de entrada", () => {
   assert.throws(

@@ -80,3 +80,10 @@ Neste projeto: a fase 001 é o MVP conversacional (tool de cálculo dentro do Ch
 - **Pedido:** Igor pediu docs de arquitetura, especificação técnica e docs SDD completos.
 - **Feito:** docs/ARQUITETURA.md (componentes, fluxo de dados, contratos, 8 ADRs, segurança, limitações); docs/ESPECIFICACAO-TECNICA.md (schema entrada/saída campo a campo com exemplo real conferido por execução, fórmulas formais de cada verba, endpoints, contrato do widget, matriz de testes); PRD → v1.0 APROVADO; README com índice da documentação. Exemplo JSON da spec validado por execução real (avos_ferias 12, não 11 — corrigido antes de commitar).
 - **Estudo relacionado:** B5.
+
+### Passo 007 — 02/12/2026 05:45 BRT (auditoria de segurança — pedido do Igor)
+- **Pedido:** "Vc rodou um agente de segurança nesse código?" — não tinha rodado; corrigido.
+- **Feito:** (1) npm audit: zod <4.6.6 HIGH (exaustão de memória) → upgrade zod 4.6.7, 0 vulnerabilidades, testes/smoke continuam verdes; (2) varredura de segredos hardcoded: limpa; (3) auditoria com agente de segurança (devsecops-governance-senior; perfil devsquad-devsecops com state.db travado — storage_unavailable): veredito CORRIGIR não-bloqueante → aplicado: teto zod (salário/FGTS ≤ R$ 1 bi), limites de domínio no calculo.js (R$ 1 bi e 50 anos de horizonte, erro amigável), body limit 100kb, rate limit 30 req/min por IP no /mcp. XSS: BAIXO (textContent em tudo); injeção/vazamento: nenhuma superfície.
+- **Verificação:** 15/15 testes (Caso I novo: limites) + smoke OK + npm audit 0.
+- **Nota:** simulação de demissão futura continua permitida de propósito (caso de uso legítimo) — o guard é de horizonte (50 anos), não de data ≤ hoje.
+- **Estudo relacionado:** B5.

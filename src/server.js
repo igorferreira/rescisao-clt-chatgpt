@@ -41,11 +41,11 @@ function criarServidor() {
         "ou 'pedi demissão, quanto recebo'. Retorna cada verba com base de cálculo, " +
         "totais em reais e avisos legais, em português do Brasil.",
       inputSchema: {
-        salario_bruto: z.number().positive().describe("Salário mensal bruto em reais (ex.: 3500.00)"),
+        salario_bruto: z.number().positive().max(1e9).describe("Salário mensal bruto em reais (ex.: 3500.00)"),
         data_admissao: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data de admissão no formato AAAA-MM-DD"),
         data_demissao: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data de demissão (último dia trabalhado) no formato AAAA-MM-DD"),
         motivo: z.enum(["sem_justa_causa", "pedido_demissao"]).describe("Motivo do desligamento"),
-        fgts_saldo: z.number().nonnegative().optional().describe("Saldo atual do FGTS em reais, se conhecido (torna a multa de 40% exata em vez de estimada)"),
+        fgts_saldo: z.number().nonnegative().max(1e9).optional().describe("Saldo atual do FGTS em reais, se conhecido (torna a multa de 40% exata em vez de estimada)"),
         ferias_vencidas_nao_quitadas: z.boolean().optional().describe("True se existe período aquisitivo anterior inteiro não quitado (férias vencidas em aberto)"),
         aviso: z.enum(["indenizado", "trabalhado"]).optional().describe("Tipo de aviso prévio (padrão: indenizado, no caso de demissão sem justa causa)"),
       },
@@ -108,7 +108,22 @@ function criarServidor() {
 }
 
 const app = express();
-app.use(express.json());
+// Corpo limitado (defesa contra payload gigante / DoS)
+app.use(express.json({ limit: "100kb" }));
+
+// Rate limit simples por IP (defesa contra abuso em serverless — cada instância conta localmente)
+const RATE_LIMIT = 30; // req/min por IP
+const janelaPorIp = new Map();
+setInterval(() => janelaPorIp.clear(), 60_000).unref();
+app.use((req, res, next) => {
+  const ip = req.ip || req.socket?.remoteAddress || "?";
+  const n = (janelaPorIp.get(ip) || 0) + 1;
+  janelaPorIp.set(ip, n);
+  if (n > RATE_LIMIT) {
+    return res.status(429).json({ jsonrpc: "2.0", error: { code: -32002, message: "Muitas requisições — tente novamente em instantes" }, id: null });
+  }
+  next();
+});
 
 // Proteção DNS-rebinding (recomendação oficial do Apps SDK):
 // requisições de navegador com Origin fora da allowlist são rejeitadas.
